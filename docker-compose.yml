@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  node1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: node1
+    volumes:
+      - ./node1/keepalived.conf:/etc/keepalived/keepalived.conf
+      - ./node1/index.html:/var/www/html/index.html
+    networks:
+      keepalived_net:
+        ipv4_address: 172.20.0.2
+    ports:
+      - "8081:80"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BROADCAST
+    restart: unless-stopped
+
+  node2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: node2
+    volumes:
+      - ./node2/keepalived.conf:/etc/keepalived/keepalived.conf
+      - ./node2/index.html:/var/www/html/index.html
+    networks:
+      keepalived_net:
+        ipv4_address: 172.20.0.3
+    ports:
+      - "8082:80"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - NET_BROADCAST
+    restart: unless-stopped
+    depends_on:
+      - node1
+
+networks:
+  keepalived_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
